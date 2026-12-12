@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Biology Arena</title>
+<meta name="claude:search" content="Biology Arena is a daily biology quiz game for school students. Students register, play a picture quiz at their own pace with Next and Skip buttons, see the Gem of the Day, a weekly leaderboard, student list, dashboard with wrong-answer practice, profile and content of the day. The teacher has an admin panel to add quizzes. Similar to a daily trivia or Kahoot-style class game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f8f3;--card:#fff;--tx:#14301f;--mu:#5b7566;--ac:#1f9d55;--ac2:#e8f6ed;--bd:#d6e6da;--bad:#d64545;--gold:#e8a817;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a13;--card:#16271c;--tx:#e6f3ea;--mu:#93ad9d;--ac:#34c477;--ac2:#1c3626;--bd:#27402f;--bad:#ef6a6a;--gold:#f0b73a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a13;--card:#16271c;--tx:#e6f3ea;--mu:#93ad9d;--ac:#34c477;--ac2:#1c3626;--bd:#27402f;--bad:#ef6a6a;--gold:#f0b73a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#127a40,#25b868);color:#fff;text-align:center;padding:20px 14px 14px}
+header h1{margin:0;font-size:2rem;letter-spacing:.5px}
+header p{margin:2px 0 0;opacity:.9;font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 10px 4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:20px;font:inherit;font-size:.9rem;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:680px;margin:0 auto;padding:10px 14px 30px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:10px 0}
+h2{margin:0 0 10px;font-size:1.25rem}
+.mu{color:var(--mu);font-size:.9rem}
+.btn{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+.btn.alt{background:var(--ac2);color:var(--ac)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+img.pic{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--ac2)}
+.gem{text-align:center}.gem h3{margin:10px 0 0;font-size:1.4rem}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}.row b{flex:1}
+.rk{width:34px;text-align:center;font-weight:700}
+.pts{font-weight:700;color:var(--ac)}
+.gift{background:linear-gradient(135deg,#fff4d1,#ffe29a);color:#6b4a00;border-radius:14px;padding:12px;text-align:center;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;cursor:pointer}
+.opt.ok{border-color:var(--ac);background:var(--ac2)}.opt.no{border-color:var(--bad)}
+.bar{height:10px;background:var(--ac2);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:100%;transition:width .3s}
+.big{font-size:2.6rem;font-weight:800;text-align:center;color:var(--ac)}
+.tabs2{display:flex;gap:6px}.tabs2 button{flex:1}
+.qbtns{display:flex;gap:8px}.qbtns .btn{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--ac2);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:var(--ac)}
+.stat.w b{color:var(--bad)}
+.wq{padding:10px 4px;border-bottom:1px solid var(--bd)}.wq:last-child{border:0}
+/* celebration */
+.cele{position:relative;overflow:hidden;text-align:center;padding:28px 16px;animation:pop .6s ease-out}
+.cele .trophy{font-size:4rem;display:inline-block;animation:bounce 1s ease-in-out infinite}
+.cele h2{font-size:1.7rem;margin:6px 0}
+.cf{position:absolute;top:-20px;width:9px;height:15px;opacity:.95;animation:fall 3s linear forwards}
+.cd{height:8px;background:var(--ac2);border-radius:6px;overflow:hidden;margin:16px 0 6px}
+.cd i{display:block;height:100%;background:var(--ac);animation:cd 3s linear forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(720deg)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.12)}}
+@keyframes cd{from{width:100%}to{width:0}}
+footer{text-align:center;color:var(--mu);font-size:.85rem;padding:10px 14px 28px}
+footer a{color:var(--ac)}
+.err{color:var(--bad);font-size:.9rem}
+:root:root:root{--bg:transparent;--card:rgba(6,30,58,.74);--tx:#e6f4ff;--mu:#9ec3de;--ac:#2fd3c0;--ac2:rgba(47,211,192,.16);--bd:rgba(120,190,230,.28);--bad:#ff7b7b;--gold:#f0b73a;color-scheme:dark}
+body{background:#031a33}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+header{background:linear-gradient(135deg,rgba(4,40,80,.78),rgba(10,110,140,.55));backdrop-filter:blur(4px)}
+nav{background:rgba(3,22,44,.8);backdrop-filter:blur(8px)}
+.card{backdrop-filter:blur(6px)}
+.btn,nav button.on{color:#04202e}
+.btn.alt{color:var(--ac)}
+input,select,textarea{background:rgba(2,18,38,.65)}
+footer{text-shadow:0 1px 4px rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header><h1>🧬 Biology Arena</h1><p>Play. Learn. Win the weekly gift.</p></header>
+<nav id="nav"></nav>
+<main id="view"><div class="card">Loading…</div></main>
+<footer><b>Founder: SAIFUL ISLAM RIZVI</b><br>Lecturer, South Point School And College<br><a href="mailto:Saiful.Islam.Bhuian.Bio@gmail.com">Saiful.Islam.Bhuian.Bio@gmail.com</a><br>📞 <a href="tel:01640934581">01640934581</a></footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,collection,query,where,orderBy,limit,getDocs,writeBatch,increment,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// ====== PASTE YOUR FIREBASE CONFIG HERE (see README) ======
+const firebaseConfig={apiKey:"AIzaSyDcZ8LkYXFu0QOhHbxdUoFjuM1-I6NYy7o",authDomain:"bioquizssc.firebaseapp.com",projectId:"bioquizssc",appId:"1:371749399523:web:6302c9eac5be7c70998ed6"};
+const ADMIN_EMAIL="rizvi07854@gmail.com";
+const PER_LEVEL=10;
+const $=s=>document.querySelector(s);
+let app,auth,db,initErr='';
+try{if(Object.values(firebaseConfig).some(x=>x.startsWith('PASTE')))throw Error('Firebase config is not set yet. Open index.html and replace every PASTE_HERE with your Firebase config (see README).');
+ if(location.protocol==='file:')throw Error('Please open the site from its https link (GitHub Pages). Opening the file directly from the phone or computer does not work with Firebase.');
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){initErr=e.message}
+addEventListener('error',e=>{const v=$('#view');if(v&&v.textContent.trim()==='Loading…')v.innerHTML='<div class="card err">Error: '+String(e.message).replace(/</g,'&lt;')+'</div>'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const wk=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));return 'w'+dstr(d).replace(/-/g,'')}; // week starts Saturday
+let uid=null,U=null,tab='gem',lbm='week',playing=false,DAY=null,reg=false;
+const isAdmin=()=>auth?.currentUser?.email?.toLowerCase()===ADMIN_EMAIL;
+const TABS=[['gem','💎 Gem'],['dash','📊 Dashboard'],['lb','🏆 Leaderboard'],['stu','👥 Students'],['pro','👤 Profile'],['con','📖 Content']];
+function nav(){const t=[...TABS];if(isAdmin())t.push(['adm','⚙️ Admin']);
+ $('#nav').innerHTML=t.map(([k,l])=>`<button class="${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('');
+ $('#nav').onclick=e=>{const k=e.target.dataset.t;if(k&&!playing){tab=k;render()}}}
+function render(){nav();const v=$('#view');if(initErr){v.innerHTML='<div class="card err">⚠️ '+initErr+'</div>';return}({gem:gemV,dash:dashV,lb:lbV,stu:stuV,pro:proV,con:conV,adm:admV})[tab](v).catch?.(e=>v.innerHTML='<div class="card err">Error: '+esc(e.code||e.message)+'</div>')}
+async function loadDay(){if(DAY?.d===today())return;const s=await getDoc(doc(db,'days',today()));DAY={d:today(),...(s.data()||{})}}
+const wpts=()=>U?.[wk()]||0;
+const needLogin=(v,m)=>{if(uid&&U)return false;authCard(v,m);return true};
+
+/* ---------- auth ---------- */
+function authCard(v,msg){v.innerHTML=`<div class="card"><h2>${msg||'Login'}</h2><div class="tabs2"><button class="btn alt" id="mL">Login</button><button class="btn alt" id="mR">Register</button></div><div id="af"></div></div>`;
+ const form=r=>{$('#af').innerHTML=`${r?'<input id="n" placeholder="Name"><input id="s" placeholder="Section (e.g. Science-A)">':''}<input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password (min 6 characters)"><div class="err" id="er"></div><button class="btn" id="go">${r?'Create account':'Login'}</button>`;
+  $('#go').onclick=async()=>{const er=$('#er');er.textContent='';const em=$('#e').value.trim().toLowerCase(),pw=$('#p').value;
+   try{if(r){const n=$('#n').value.trim(),sec=$('#s').value.trim();if(!n||!sec){er.textContent='Name and section are required.';return}
+     reg=true;const c=await createUserWithEmailAndPassword(auth,em,pw);uid=c.user.uid;
+     U={name:n,section:sec,email:em,lv:0,tp:0,day:'',dc:0,hist:[],wrong:[]};await setDoc(doc(db,'users',uid),U);reg=false}
+    else await signInWithEmailAndPassword(auth,em,pw);
+    render()}catch(e){reg=false;er.textContent=({'auth/email-already-in-use':'This email is already registered.','auth/invalid-credential':'Wrong email or password.','auth/weak-password':'Password needs 6+ characters.','auth/invalid-email':'Invalid email.'})[e.code]||('Error: '+(e.code||e.message))}}};
+ $('#mL').onclick=()=>form(false);$('#mR').onclick=()=>form(true);form(false)}
+if(initErr)render();else onAuthStateChanged(auth,async u=>{if(u){uid=u.uid;if(!reg){U=(await getDoc(doc(db,'users',uid))).data()||null;if(U&&!U.wrong)U.wrong=[]}}else{uid=null;U=null}if(!playing)render()});
+
+/* ---------- gem ---------- */
+async function gemV(v){await loadDay();const g=DAY.gem;
+ v.innerHTML=`<div class="card gem"><h2>💎 Gem of the Day</h2>${g?`${g.img?`<img class="pic" src="${esc(g.img)}" alt="">`:''}<h3>${esc(g.name)}</h3>`:'<p class="mu">Today’s gem has not been revealed yet.</p>'}</div>
+ <div class="card"><h2>Quiz Levels</h2>${U?`<p class="mu">Next: <b>Level ${U.lv+1}</b> · ${PER_LEVEL} questions · take your time<br>Unlimited levels · +1 for right, −0.25 for wrong, skip = 0</p>`:'<p class="mu">Login to play. Play as many levels as you want.</p>'}<button class="btn" id="play">▶ Play now</button></div>`;
+ $('#play').onclick=play}
+const msg=t=>$('#view').innerHTML=`<div class="card">${t}</div>`;
+const fmt=n=>String(Math.round((+n||0)*100)/100);
+const RIGHT=1,WRONG=.25;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- reusable quiz runner (no timer, Next + Skip) ---------- */
+function quiz(v,q,o){let i=0,score=0;
+ const step=()=>{if(i>=q.length)return o.onDone(score,false);
+  const Q=q[i];let answered=false;
+  v.innerHTML=`<div class="card"><div class="mu">${esc(o.title)} · Question ${i+1}/${q.length}</div><div class="bar"><i style="width:${i/q.length*100}%"></i></div>${Q.img?`<img class="pic" src="${esc(Q.img)}" alt="">`:''}<h2 style="margin-top:10px">${esc(Q.q||'')}</h2>${Q.opts.map((x,k)=>`<button class="opt" data-k="${k}">${esc(x)}</button>`).join('')}<div id="nx"></div><div class="qbtns"><button class="btn alt" id="sk">Skip ⏭</button><button class="btn" id="nb" disabled>${i+1<q.length?'Next →':'Finish'}</button></div><button class="btn alt" id="qt" style="width:100%">Exit</button></div>`;
+  const go=()=>{i++;step()};
+  const ans=k=>{if(answered)return;answered=true;const ok=k===Q.ans;score+=ok?RIGHT:-WRONG;
+   v.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j===Q.ans)b.classList.add('ok');else if(j===k)b.classList.add('no')});
+   $('#nx').innerHTML=`<p><b>${ok?'✅ Correct! +1':'❌ Wrong. −0.25'}</b> Correct answer: <b>${esc(Q.opts[Q.ans])}</b></p>`;
+   $('#sk').disabled=true;$('#nb').disabled=false;o.onAnswer(Q,ok)};
+  v.querySelectorAll('.opt').forEach(b=>b.onclick=()=>ans(+b.dataset.k));
+  $('#nb').onclick=go;
+  $('#sk').onclick=()=>{if(answered)return;answered=true;o.onAnswer(Q,false);go()}; // skipped = saved to wrong list
+  $('#qt').onclick=()=>{if(confirm('Exit this quiz?'))o.onDone(score,true)}};
+ step()}
+
+/* ---------- level play ---------- */
+const addWrong=async id=>{U.wrong=U.wrong||[];if(U.wrong.includes(id))return;U.wrong.push(id);try{await updateDoc(doc(db,'users',uid),{wrong:arrayUnion(id)})}catch(e){}};
+async function play(){playing=false;if(needLogin($('#view'),'Login to play'))return;const v=$('#view');
+ const meta=(await getDoc(doc(db,'meta','bank'))).data(),total=Math.ceil((meta?.count||0)/PER_LEVEL),L=U.lv+1;
+ if(!total)return msg('No levels published yet.');
+ const bl=((L-1)%total)+1; // unlimited play: after the last level, the bank starts again
+ const q=(await getDocs(query(collection(db,'questions'),where('lv','==',bl)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.n-b.n);
+ if(L>total)q.splice(0,q.length,...shuffle(q));
+ U.lv=L;await updateDoc(doc(db,'users',uid),{lv:L}); // level is used as soon as it starts
+ playing=true;nav();
+ quiz(v,q,{title:'Level '+L,
+  onAnswer:(Q,ok)=>{if(!ok)addWrong(Q.id)},
+  onDone:async(score,quit)=>{const t=today(),h=[{l:L,s:score,t:q.length,d:t},...(U.hist||[])].slice(0,15);U.hist=h;score=Math.round(score*100)/100;U.tp=(U.tp||0)+score;U[wk()]=wpts()+score;
+   try{await updateDoc(doc(db,'users',uid),{tp:increment(score),[wk()]:increment(score),hist:h})}catch(e){}
+   if(quit){playing=false;v.innerHTML=`<div class="card"><h2>Level ${L} ended</h2><div class="big">${fmt(score)} pts</div><p class="mu">${q.length} questions</p><button class="btn" id="hm">Back home</button></div>`;$('#hm').onclick=()=>{tab='gem';render()};nav();return}
+   celebrate(v,L,score,q.length,meta,total)}})}
+
+function celebrate(v,L,score,n,meta,total){
+ const cols=['#ffd24a','#ff6b9d','#4ad6ff','#7cff8a','#b88aff','#ff9a4a'];
+ const pieces=Array.from({length:60},()=>`<span class="cf" style="left:${Math.random()*100}%;background:${cols[Math.random()*cols.length|0]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.3).toFixed(2)}s;border-radius:${Math.random()<.4?'50%':'2px'}"></span>`).join('');
+ const more=true; // unlimited levels
+ v.innerHTML=`<div class="card cele">${pieces}<div class="trophy">🏆</div><h2>🎉 Congratulations! 🎉</h2><p>You completed <b>Level ${L}</b></p><div class="big">${fmt(score)} pts</div><p class="mu">out of ${n} possible</p><p class="mu">${more?'Get ready for Level '+(L+1)+'…':'Great job!'}</p>${more?'<div class="cd"><i></i></div>':''}</div>`;
+ playing=true;nav();
+ setTimeout(()=>{playing=false;if(more)play();else{tab='gem';render()}},3000)}
+
+/* ---------- dashboard + wrong-answer practice ---------- */
+const getQs=async ids=>{const r=await Promise.all(ids.map(async id=>{try{const s=await getDoc(doc(db,'questions',id));return s.exists()?{id,...s.data()}:{id,missing:true}}catch(e){return{id,missing:true}}}));return r};
+async function dashV(v){if(needLogin(v,'Login to see your dashboard'))return;
+ v.innerHTML='<div class="card">Loading…</div>';
+ const ids=(U.wrong||[]).slice(-50).reverse(),all=await getQs(ids),gone=all.filter(x=>x.missing).map(x=>x.id),qs=all.filter(x=>!x.missing);
+ if(gone.length){U.wrong=U.wrong.filter(x=>!gone.includes(x));try{await updateDoc(doc(db,'users',uid),{wrong:arrayRemove(...gone)})}catch(e){}}
+ const wn=(U.wrong||[]).length;
+ v.innerHTML=`<div class="card"><h2>📊 My Dashboard</h2><div class="stats"><div class="stat"><b>${fmt(wpts())}</b>Points this week</div><div class="stat"><b>${fmt(U.tp)}</b>Total points</div><div class="stat"><b>${U.lv||0}</b>Levels completed</div><div class="stat w"><b>${wn}</b>Wrong answers</div></div></div>
+ <div class="card"><h2>❌ Wrong Answers</h2>${wn?`<p class="mu">Questions you got wrong or skipped. Answer one correctly in practice and it leaves this list.</p><button class="btn" id="pr">🔁 Practice wrong answers (${Math.min(wn,50)})</button>${qs.map(x=>`<div class="wq"><b>${esc(x.q||'(picture question)')}</b><br><span class="mu">Correct answer:</span> <span class="pts">${esc(x.opts[x.ans])}</span></div>`).join('')}`:'<p class="mu">Nothing here — great job! 🌟 Questions you miss or skip will show up here.</p>'}</div>`;
+ if(wn)$('#pr').onclick=()=>practice(v,qs)}
+function practice(v,qs){if(!qs.length)return;const q=shuffle(qs);playing=true;nav();let fixed=0;
+ quiz(v,q,{title:'Practice',
+  onAnswer:(Q,ok)=>{if(ok){fixed++;U.wrong=(U.wrong||[]).filter(x=>x!==Q.id);updateDoc(doc(db,'users',uid),{wrong:arrayRemove(Q.id)}).catch(()=>{})}},
+  onDone:(score,quit)=>{playing=false;const left=(U.wrong||[]).length;
+   v.innerHTML=`<div class="card" style="text-align:center"><h2>${quit?'Practice ended':'Practice complete'}</h2><div class="big">${fmt(score)} pts</div><p>${fixed} question${fixed===1?'':'s'} fixed · <b>${left}</b> still in your wrong list</p><button class="btn" id="bk">Back to dashboard</button></div>`;
+   $('#bk').onclick=()=>{tab='dash';render()};nav()}})}
+
+/* ---------- leaderboard / students / profile / content ---------- */
+async function lbV(v){if(needLogin(v,'Login to see the leaderboard'))return;const f=lbm==='week'?wk():'tp',med=['🥇','🥈','🥉'];
+ const L=(await getDocs(query(collection(db,'users'),orderBy(f,'desc'),limit(20)))).docs.map(d=>d.data());
+ v.innerHTML=`<div class="gift">🎁 The top scorer of the week wins a gift!</div><div class="card"><div class="tabs2"><button class="btn ${lbm==='week'?'':'alt'}" data-m="week">This week</button><button class="btn ${lbm==='all'?'':'alt'}" data-m="all">All time</button></div><p class="mu">Top 20 · each level counts once · week starts Saturday.</p>${L.map((a,i)=>`<div class="row"><span class="rk">${med[i]||i+1}</span><b>${esc(a.name)}<br><span class="mu">${esc(a.section)}</span></b><span class="pts">${fmt(a[f])} pts</span></div>`).join('')||'<p class="mu">No scores yet.</p>'}</div>`;
+ v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{lbm=b.dataset.m;lbV(v)})}
+async function stuV(v){if(needLogin(v,'Login to see students'))return;
+ const L=(await getDocs(query(collection(db,'users'),where('section','==',U.section),limit(60)))).docs.map(d=>d.data()).sort((a,b)=>a.name.localeCompare(b.name));
+ v.innerHTML=`<div class="card"><h2>👥 Section ${esc(U.section)} (${L.length})</h2>${L.map(a=>`<div class="row"><b>${esc(a.name)}<br><span class="mu">Level ${a.lv||0} reached</span></b><span class="pts">${fmt(a[wk()])} pts</span></div>`).join('')}</div>`}
+async function proV(v){if(needLogin(v))return;
+ v.innerHTML=`<div class="card"><h2>👤 ${esc(U.name)}</h2><p>Section: <b>${esc(U.section)}</b><br>Email: ${esc(U.email)}</p><p>Points this week: <b class="pts">${fmt(wpts())}</b><br>Total points: <b class="pts">${fmt(U.tp)}</b><br>Levels completed: <b>${U.lv||0}</b></p><button class="btn alt" id="lo">Logout</button></div><div class="card"><h2>My recent levels</h2>${(U.hist||[]).map(h=>`<div class="row"><b>Level ${h.l}</b><span class="mu">${esc(h.d)}</span><span class="pts">${fmt(h.s)}/${h.t}</span></div>`).join('')||'<p class="mu">No levels played yet.</p>'}</div>`;
+ $('#lo').onclick=()=>signOut(auth)}
+async function conV(v){await loadDay();const c=DAY.content;
+ v.innerHTML=`<div class="card"><h2>📖 Content of the Day</h2>${c?`<h3>${esc(c.title)}</h3><div style="white-space:pre-wrap">${esc(c.text)}</div>`:'<p class="mu">Today’s content has not been published yet.</p>'}</div>`}
+
+/* ---------- admin ---------- */
+const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))};im.onerror=no;im.src=URL.createObjectURL(f)});
+async function admV(v){if(!isAdmin()){v.innerHTML='<div class="card">Admin only.</div>';return}
+ const meta=(await getDoc(doc(db,'meta','bank'))).data(),cnt=meta?.count||0;
+ v.innerHTML=`<div class="card"><h2>⚙️ Admin panel</h2><p class="mu">Question bank: <b>${cnt}</b> questions = <b>${Math.ceil(cnt/PER_LEVEL)}</b> levels (10 per level, auto-grouped in order).</p>
+ <h3>Import questions (JSON)</h3><textarea id="js" rows="7" placeholder='[{"q":"Question?","opts":["A","B","C","D"],"ans":0}]'></textarea><div class="err" id="ie"></div><button class="btn" id="im">Import &amp; add as new levels</button>
+ <h3>Gem &amp; Content of the day</h3><input id="ad" type="date" value="${today()}"><input id="gn" placeholder="Gem name"><input id="gi" type="file" accept="image/*"><input id="ct" placeholder="Content title"><textarea id="cx" rows="5" placeholder="Content text"></textarea><div class="err" id="de"></div><button class="btn" id="ds">Save gem &amp; content</button></div>`;
+ $('#im').onclick=async e=>{const b=e.target,er=$('#ie');er.textContent='';b.disabled=true;
+  try{const a=JSON.parse($('#js').value);if(!Array.isArray(a)||!a.length)throw Error('Paste a JSON list of questions.');
+   a.forEach((x,i)=>{if(!x.q&&!x.img||!Array.isArray(x.opts)||x.opts.length!==4||!(x.ans>=0&&x.ans<4))throw Error('Question '+(i+1)+' is invalid (needs q, 4 opts, ans 0-3).')});
+   for(let s=0;s<a.length;s+=400){const w=writeBatch(db);a.slice(s,s+400).forEach((x,j)=>{const n=cnt+s+j;w.set(doc(db,'questions','q'+String(n).padStart(5,'0')),{n,lv:Math.floor(n/PER_LEVEL)+1,q:x.q||'',opts:x.opts.map(String),ans:+x.ans,img:x.img||''})});await w.commit()}
+   await setDoc(doc(db,'meta','bank'),{count:cnt+a.length});alert(a.length+' questions added.');admV(v)}catch(x){er.textContent=x.message||x.code;b.disabled=false}};
+ $('#ds').onclick=async e=>{const b=e.target,er=$('#de');er.textContent='';b.disabled=true;
+  try{const d=$('#ad').value,old=(await getDoc(doc(db,'days',d))).data()||{},o={...old};
+   if($('#gn').value.trim())o.gem={name:$('#gn').value.trim(),img:$('#gi').files[0]?await shrink($('#gi').files[0]):old.gem?.img||''};
+   if($('#ct').value.trim())o.content={title:$('#ct').value.trim(),text:$('#cx').value.trim()};
+   await setDoc(doc(db,'days',d),o);DAY=null;er.textContent='Saved ✓'}catch(x){er.textContent=x.message||x.code}b.disabled=false}}
+</script>
+<script>
+(()=>{const cv=document.getElementById('bg'),c=cv.getContext('2d');let W,H;
+const rs=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)};rs();addEventListener('resize',rs);
+const R=Math.random,K=['mito','dna','nuc','plas','chr','neu'],P=Math.PI*2,I=[],B=[];
+for(let i=0;i<(W<600?14:24);i++)I.push({k:K[i%6],x:R()*W,y:R()*H,s:26+R()*34,vx:(R()-.5)*.4,vy:(R()-.5)*.3,r:R()*P,vr:(R()-.5)*.005,ph:R()*P});
+for(let i=0;i<36;i++)B.push({x:R()*W,y:R()*H,s:1+R()*3,v:.15+R()*.4});
+const D={
+mito(s,t){c.fillStyle='rgba(255,140,110,.35)';c.strokeStyle='rgba(255,170,140,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,s,s*.5,0,0,P);c.fill();c.stroke();c.lineWidth=1.8;c.beginPath();for(let i=-4;i<=4;i++){const x=i*s*.2;c.moveTo(x,i%2?-s*.38:s*.38);c.quadraticCurveTo(x+s*.1,0,x,i%2?s*.1:-s*.1)}c.stroke()},
+dna(s,t){const n=26,L=s*2.2;c.lineWidth=2.5;for(let q=0;q<2;q++){c.strokeStyle=q?'rgba(255,120,200,.95)':'rgba(70,220,255,.95)';c.beginPath();for(let i=0;i<=n;i++){const y=-L/2+L*i/n,x=Math.sin(i*.5+t*.03+q*Math.PI)*s*.35;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}c.strokeStyle='rgba(200,240,255,.6)';c.lineWidth=1.5;c.beginPath();for(let i=0;i<=n;i+=2){const y=-L/2+L*i/n,x=Math.sin(i*.5+t*.03)*s*.35;c.moveTo(x,y);c.lineTo(-x,y)}c.stroke()},
+nuc(s,t){const g=c.createRadialGradient(-s*.2,-s*.2,2,0,0,s);g.addColorStop(0,'rgba(190,160,255,.6)');g.addColorStop(1,'rgba(90,70,200,.35)');c.fillStyle=g;c.strokeStyle='rgba(200,180,255,.9)';c.lineWidth=2.5;c.beginPath();c.arc(0,0,s*.8,0,P);c.fill();c.stroke();c.fillStyle='rgba(255,200,255,.65)';c.beginPath();c.arc(s*.12,s*.05,s*.28,0,P);c.fill();c.fillStyle='rgba(220,200,255,.7)';for(let i=0;i<6;i++){c.beginPath();c.arc(Math.cos(i*1.9)*s*.5,Math.sin(i*1.9)*s*.5,2.2,0,P);c.fill()}},
+plas(s,t){c.fillStyle='rgba(60,200,110,.35)';c.strokeStyle='rgba(120,255,160,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,s,s*.58,0,0,P);c.fill();c.stroke();c.fillStyle='rgba(150,255,150,.6)';for(let g=-1;g<=1;g++)for(let j=0;j<4;j++){c.beginPath();c.ellipse(g*s*.45,(j-1.5)*s*.16,s*.15,s*.05,0,0,P);c.fill()}},
+chr(s,t){c.strokeStyle='rgba(255,220,90,.9)';c.lineWidth=s*.26;c.lineCap='round';c.beginPath();for(const a of[-1,1])for(const b of[-1,1]){c.moveTo(0,0);c.lineTo(a*s*.42,b*s*.95)}c.stroke();c.fillStyle='rgba(255,240,160,1)';c.beginPath();c.arc(0,0,s*.2,0,P);c.fill();c.lineCap='butt'},
+neu(s,t){c.strokeStyle='rgba(190,170,255,.9)';c.fillStyle='rgba(170,150,255,.5)';c.lineWidth=2;for(let i=0;i<6;i++){const a=i*1.05+.3,l=s*(.8+.3*Math.sin(i*2.3)),x=Math.cos(a)*l,y=Math.sin(a)*l;c.beginPath();c.moveTo(0,0);c.lineTo(x,y);c.moveTo(x,y);c.lineTo(x+Math.cos(a+.6)*s*.3,y+Math.sin(a+.6)*s*.3);c.moveTo(x,y);c.lineTo(x+Math.cos(a-.6)*s*.3,y+Math.sin(a-.6)*s*.3);c.stroke()}c.beginPath();c.arc(0,0,s*.3,0,P);c.fill();c.stroke()}};
+const bgf=()=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#04284a');g.addColorStop(.55,'#031a33');g.addColorStop(1,'#010b19');c.fillStyle=g;c.fillRect(0,0,W,H)};
+let t=0;const fr=()=>{t++;bgf();c.fillStyle='rgba(150,220,255,.25)';for(const b of B){b.y-=b.v;b.x+=Math.sin(t*.01+b.s)*.2;if(b.y<-5){b.y=H+5;b.x=R()*W}c.beginPath();c.arc(b.x,b.y,b.s,0,P);c.fill()}
+for(const o of I){o.x+=o.vx+Math.sin(t*.008+o.ph)*.2;o.y+=o.vy+Math.cos(t*.006+o.ph)*.15;o.r+=o.vr;const m=o.s*2;if(o.x<-m)o.x=W+m;if(o.x>W+m)o.x=-m;if(o.y<-m)o.y=H+m;if(o.y>H+m)o.y=-m;
+c.save();c.translate(o.x,o.y);c.rotate(o.r);c.globalAlpha=.55;D[o.k](o.s,t);c.restore()}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(fr)};fr()})();
+</script>
+</body>
+</html>
